@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Misi 3D: Pelan &amp; Dongakan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="color-scheme" content="only light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<script src="https://nazatulainiabdmajid.github.io/DidikARealiti_AI/ai-adaptif.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+/* Susun atur: bar fasa Kolb melekat di atas; setiap fasa satu panel; makmal kanvas di tengah. Warna fasa ikut kitaran Kolb. */
+:root{
+  color-scheme: only light;
+  --paper:#F4F6F1; --card:#FFFFFF; --ink:#1B2430; --muted:#5B6675; --line:#D9DED3; --soft:#ECEFE7;
+  --ce:#D9480F; --ce-soft:#FFE8DC; --ro:#6741D9; --ro-soft:#ECE5FF; --ac:#1864AB; --ac-soft:#E1EEFB; --ae:#2B8A3E; --ae-soft:#E3F4E6;
+  --ar:#0B7285; --ai:#C2255C; --ps:#B35C00;
+  --ok:#2B8A3E; --bad:#C92A2A;
+  --f-d:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --f-b:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--paper);color:var(--ink)}
+body{margin:0;font-family:var(--f-b);font-size:16.5px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--card)}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-d);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,42px);font-weight:800} h2{font-size:clamp(22px,3.4vw,28px);font-weight:800} h3{font-size:18px;font-weight:600}
+p{margin:0} .muted{color:var(--muted)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.top .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.brand{font-family:var(--f-d);font-weight:800;margin-right:auto}
+.ph{display:flex;gap:6px;flex-wrap:wrap}
+.phb{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px 4px 5px;display:flex;gap:6px;align-items:center;font-size:14px;font-weight:700;color:var(--ink)}
+.phb .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12.5px}
+.phb[data-p="0"] .n{background:var(--ce)}.phb[data-p="1"] .n{background:var(--ro)}.phb[data-p="2"] .n{background:var(--ac)}.phb[data-p="3"] .n{background:var(--ae)}
+.phb[aria-current="true"]{border-color:var(--ink)}
+.phb.done::after{content:"✓";color:var(--ok);font-weight:800}
+@media (max-width:520px){.brand{display:none}.phb{padding:3px 9px 3px 4px;font-size:13px}.phb .n{width:19px;height:19px}}
+.stars{font-weight:800;color:var(--ps);font-variant-numeric:tabular-nums}
+
+main{padding-block:22px 40px;display:flex;flex-direction:column;gap:18px}
+.hero{display:flex;flex-direction:column;gap:8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;border-top:6px solid var(--c,var(--ink))}
+.panel[data-p="0"]{--c:var(--ce);--cs:var(--ce-soft)}.panel[data-p="1"]{--c:var(--ro);--cs:var(--ro-soft)}.panel[data-p="2"]{--c:var(--ac);--cs:var(--ac-soft)}.panel[data-p="3"]{--c:var(--ae);--cs:var(--ae-soft)}
+.eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.guide{display:flex;gap:12px;align-items:flex-start;background:var(--cs,var(--soft));border-radius:14px;padding:12px 14px}
+.guide .av{flex:none;width:46px;height:46px;border-radius:50%;background:var(--c,var(--ink));color:#fff;display:grid;place-items:center;font-family:var(--f-d);font-weight:800;font-size:18px}
+.guide p{font-size:16px}
+.guide b.who{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 18px;font-weight:700;background:var(--c,var(--ink));color:#fff}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:14.5px}
+.btn.big{font-size:18px;padding:13px 22px;border-radius:16px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14.5px;color:var(--ink)}
+.chip[aria-pressed="true"]{border-color:var(--c);background:var(--cs)}
+
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.fb{border-radius:10px;padding:9px 12px;font-size:15.5px}
+.fb.ok{background:#E3F4E6;color:var(--ok)}.fb.bad{background:#FFE3E3;color:var(--bad)}.fb.info{background:var(--soft)}
+
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+th{font-family:var(--f-d);font-size:13.5px;background:var(--soft)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;background:#fff}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 14px;color:var(--ink)}
+.opt.right{border-color:var(--ok);background:#E3F4E6}.opt.wrong{border-color:var(--bad);background:#FFE3E3}
+textarea{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);min-height:70px;resize:vertical}
+.level{display:inline-flex;gap:3px;align-items:center;font-weight:700;font-size:14px;color:var(--ai)}
+.level i{width:10px;height:10px;border-radius:3px;background:var(--line)}.level i.on{background:var(--ai)}
+.evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.evidence div{border-radius:12px;background:var(--soft);padding:10px;text-align:center}
+.evidence b{display:block;font-family:var(--f-d);font-size:26px}
+.mic{border:2px solid var(--ai);color:var(--ai);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700}
+.mic.on{background:var(--ai);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:all .3s;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.sd{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:1px 7px;margin-right:4px;color:#fff;vertical-align:2px}
+.sd-pencetus{background:#D9480F}.sd-peringatan{background:#6741D9}.sd-cadangan{background:#1864AB}.sd-pujian{background:#2B8A3E}.sd-ganjaran{background:#B35C00}
+#badges{cursor:pointer}
+.mode2{display:flex;gap:10px;flex-wrap:wrap}.mode2 .btn{flex:1 1 240px;justify-content:center}
+.qaras{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:800;font-size:13px;margin-left:6px}
+.qaras.a1{background:#D3F9D8;color:#2B8A3E}.qaras.a2{background:#FFF3BF;color:#8a6100}.qaras.a3{background:#FFE3E3;color:#C92A2A}
+.mpanel{display:flex!important;flex-direction:column;gap:8px}
+.mcur{border:2.5px solid var(--ce);background:var(--ce-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.mcur.isdone,.mcur.all{border-color:var(--ok);background:#E3F4E6}
+.mlab{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mcur .mt{font-size:18px}.mcur p{margin:0;font-size:15.5px}
+.mdots{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mdots button{font:inherit;font-weight:800;font-size:14px;min-width:44px;min-height:36px;border-radius:999px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.mdots button.done{border-color:var(--ok);background:#E3F4E6}
+.mdots button.on{outline:3px solid var(--ce);outline-offset:1px}
+.mdots span{font-size:14px;color:var(--muted);margin-left:4px}
+
+model-viewer{display:block;width:100%;height:340px;background:linear-gradient(#F7F9FC,#E7ECE1);border-radius:14px;border:1px solid var(--line)}
+.mvwrap{position:relative}
+.mvwrap .lbl{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.93);border-radius:8px;padding:3px 9px;font-size:14px;font-weight:700}
+#arBtn{position:absolute;right:12px;bottom:12px;font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 16px;background:var(--ar);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.cambox{position:absolute;right:10px;top:10px;width:200px;height:150px;border-radius:12px;overflow:hidden;border:2px solid var(--ar);background:#000;z-index:3}
+.cambox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cambox canvas{position:absolute;inset:0;width:100%;height:100%}
+@media (max-width:560px){.cambox{width:140px;height:105px}}
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:560px){.views{grid-template-columns:1fr}}
+.vc{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:14.5px;color:var(--ink)}
+.vc svg{max-width:100%;height:auto}
+.vc.ok{border-color:var(--ok);background:#E3F4E6}
+.hgrid{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center}
+.hcell{width:64px;height:64px;border-radius:10px;border:2px solid var(--line);background:#fff;font:inherit;font-size:26px;font-weight:800;color:var(--ink)}
+.hcell[data-h="1"]{background:#E1EEFB}.hcell[data-h="2"]{background:#A5C8F0}.hcell[data-h="3"]{background:#1864AB;color:#fff}
+.chipset{display:flex;gap:6px;flex-wrap:wrap}
+
+.credit{max-width:1100px;margin:28px auto 0;padding:18px 16px 26px;border-top:1.5px solid var(--line);text-align:center;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.credit p{margin:2px 0}.credit b{color:var(--ink)}
+.credit a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.credit .logos{display:flex;gap:18px;justify-content:center;align-items:center;margin-bottom:8px}
+.credit .logos img{height:46px;width:auto;object-fit:contain}
+.credit .lic{font-size:12.5px}
+.bAR{color:#D9480F}.bAI{color:#1864AB}
+.home{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:14.5px;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;white-space:nowrap;cursor:pointer;font-family:inherit}
+.home.warn{border-color:#C92A2A;color:#C92A2A;background:#FFF5F5}
+.home:hover,.home:focus-visible{border-color:var(--ink)}
+.pnav{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;border-top:1.5px dashed var(--line);margin-top:6px;padding-top:14px}
+.pnav .sp{flex:1}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <a class="home" href="contoh.html" title="Kembali ke menu contoh">🏠 Menu</a>
+  <button class="home" id="resetAll" type="button" data-key="misi3d-pelan-bab7-v1" title="Padam kemajuan dan mula semula">🔄 Mula semula</button>
+  <span class="brand">Misi 3D: Pelan &amp; Dongakan</span>
+  <nav class="ph" aria-label="Fasa Kolb">
+    <button class="phb" data-p="0" aria-current="true"><span class="n">1</span>Alami</button>
+    <button class="phb" data-p="1"><span class="n">2</span>Renung</button>
+    <button class="phb" data-p="2"><span class="n">3</span>Faham</button>
+    <button class="phb" data-p="3"><span class="n">4</span>Cuba</button>
+  </nav>
+  <span class="stars" id="stars">★ 0</span><span class="stars" id="badges" title="Lencana">🏅 0</span>
+</div></div>
+
+<main class="wrap" id="app">
+  <header class="hero">
+    <span class="muted" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px">Matematik Tingkatan 3 · BAB 7 : Pelan dan Dongakan</span>
+    <h1>Misi 3D: Pelan &amp; Dongakan</h1>
+    <p class="muted">Terokai satah mengufuk, satah mencancang, normal kepada satah, unjuran ortogon, garis padu, garis sempang serta Kaedah 1 &amp; Kaedah 2 melalui empat fasa Kolb.</p>
+  </header>
+
+  <!-- FASA 1: ALAMI -->
+  <section class="panel" data-p="0" id="p0">
+    <span class="eyebrow">Fasa 1 · Alami (pengalaman konkrit)</span>
+    <div class="guide"><span class="av">AR</span><p><b class="who">Arif (Arkitek Muda)</b><span id="g0">Jom tengok objek 3D ini dari arah <b>Z (atas)</b> untuk pelan, <b>X (depan)</b> untuk dongakan depan, dan <b>Y (sisi)</b> untuk dongakan sisi! Letakkannya di atas meja dengan AR atau putar dengan jari / gerak tangan.</span></p></div>
+    <div class="row">
+      <div class="mode2">
+        <button class="btn big" id="startBtn">✋ Mula: putar dengan jari / tetikus</button>
+        <button class="btn big" style="--c:var(--ar)" id="camBtn">📷 Mula: putar dengan gerak tangan</button>
+      </div>
+      <span class="muted" id="camStat" style="font-size:14.5px"></span>
+    </div>
+    <div class="missions" id="missions"></div>
+    <div class="row chipset" role="group" aria-label="Pilih objek 3D">
+      <span class="muted" style="font-weight:700;font-size:14.5px">Objek 3D:</span>
+      <button class="chip" data-k="A" aria-pressed="true">Prisma beralur U</button>
+      <button class="chip" data-k="B" aria-pressed="false">Prisma bertangga</button>
+      <button class="chip" data-k="C" aria-pressed="false">Bongkah sudut</button>
+      <button class="chip" data-k="D" aria-pressed="false">Komposit U</button>
+    </div>
+    <div class="mvwrap">
+      <model-viewer id="mv" alt="Objek 3D Pelan dan Dongakan" ar ar-modes="scene-viewer webxr quick-look" ar-placement="floor" ar-scale="auto" camera-controls touch-action="pan-y" camera-orbit="35deg 60deg auto" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 180deg auto" shadow-intensity="1" exposure="1.1" interaction-prompt="none">
+        <button slot="ar-button" id="arBtn">Letak di atas meja (AR)</button>
+      </model-viewer>
+      <span class="lbl" id="vLbl">Seret untuk memusing</span>
+      <div class="cambox" id="camBox" hidden><video id="vid" playsinline muted></video><canvas id="hcv"></canvas></div>
+    </div>
+    <div class="fb info" id="arMsg">Menyemak sama ada peranti ini menyokong AR…</div>
+    <div class="row" id="svRow" hidden><a class="btn ghost sm" id="svLink" href="#">Android: buka AR melalui Google Scene Viewer</a></div>
+    <div class="row">
+      <button class="btn ghost sm" data-v="top">Atas (Z — Pelan)</button>
+      <button class="btn ghost sm" data-v="front">Depan (X — Dongakan Depan)</button>
+      <button class="btn ghost sm" data-v="side">Sisi (Y — Dongakan Sisi)</button>
+      <button class="btn ghost sm" data-v="iso">3D</button>
+    </div>
+    <p class="muted" style="font-size:14.5px"><b>Nota:</b> Ingat, sisi yang kelihatan dilukis dengan <b>garis padu</b>, manakala sisi terlindung dilukis dengan <b>garis sempang</b>. Gerak tangan: cubit (ibu jari + telunjuk) dan gerakkan tangan untuk memutar objek.</p>
+    <div id="fb0"></div>
+  </section>
+
+  <!-- FASA 2: RENUNG -->
+  <section class="panel" data-p="1" id="p1" hidden>
+    <span class="eyebrow">Fasa 2 · Renung (pemerhatian reflektif)</span>
+    <div class="guide"><span class="av">AR</span><p><b class="who">Arif (Arkitek Muda)</b>Tadi kita sudah pusing objek dari arah Z, X dan Y. Sekarang <b>ramal dahulu</b>: lukisan unjuran ortogon ini dilihat dari arah mana? Kemudian objek akan berpusing untuk kamu semak.</p></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Lukisan ini dilihat dari…</h3>
+        <div class="vc" id="rView" style="border:0"></div>
+        <div class="opts" id="rOpts"></div>
+        <div id="rFb"></div>
+        <div class="row"><button class="btn sm" id="rNext" hidden>Ramalan seterusnya</button></div>
+      </div>
+      <div class="card">
+        <h3>Semak dengan objek 3D</h3>
+        <model-viewer id="mvR" alt="Objek 3D untuk menyemak ramalan" camera-controls touch-action="pan-y" camera-orbit="35deg 60deg auto" min-camera-orbit="auto 0deg auto" shadow-intensity="1" interaction-prompt="none" style="height:260px"></model-viewer>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Log ramalan kamu</h3>
+      <div class="tbl"><table><thead><tr><th>#</th><th>Objek</th><th>Lukisan sebenar</th><th>Ramalan kamu</th><th>Keputusan</th></tr></thead><tbody id="logBody"></tbody></table></div>
+      <p class="muted" style="font-size:14.5px" id="logSum"></p>
+    </div>
+    <div class="card">
+      <h3>Soalan Refleksi 1: Apa yang berubah?</h3>
+      <p class="muted">Apakah yang berubah apabila anda memutar prisma tegak dari pandangan <b>atas (Z — pelan)</b> ke pandangan <b>depan (X — dongakan depan)</b>?</p>
+      <textarea id="roText" placeholder="Tulis atau tekan butang mikrofon dan bercakap."></textarea>
+      <div class="row"><button class="mic" id="roMic">🎤 Cakap</button><button class="btn sm" id="roCheck">Semak refleksi</button><span class="muted" id="roMicStat" style="font-size:14px"></span></div>
+      <div id="roTxtFb"></div>
+    </div>
+    <div class="row"><button class="btn" data-go="2">Teruskan ke Faham</button></div>
+  </section>
+
+  <!-- FASA 3: FAHAM -->
+  <section class="panel" data-p="2" id="p2" hidden>
+    <span class="eyebrow">Fasa 3 · Faham (konsep abstrak)</span>
+    <div class="guide"><span class="av">AR</span><p><b class="who">Arif (Arkitek Muda)</b><b>Unjuran ortogon</b> terbentuk oleh garis normal (90°) ke atas satah. Pelan di sukuan bawah, manakala Dongakan Depan &amp; Sisi diletakkan mengikut <b>Kaedah 1</b> (sisi di kiri) atau <b>Kaedah 2</b> (sisi di kanan).</p></div>
+    <div class="row chipset" role="group" aria-label="Pilih objek untuk Faham">
+      <span class="muted" style="font-weight:700;font-size:14.5px">Objek:</span>
+      <button class="chip" data-fk="A">Prisma beralur U</button>
+      <button class="chip" data-fk="B">Prisma bertangga</button>
+      <button class="chip" data-fk="C">Bongkah sudut</button>
+      <button class="chip" data-fk="D">Komposit U</button>
+    </div>
+    <div class="views" id="fViews"></div>
+    <div class="card">
+      <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
+        <li><b>Satah &amp; Normal:</b> Tiga jenis satah ialah satah mengufuk, satah mencancang, dan satah condong. <b>Normal kepada satah</b> ialah garis lurus yang berserenjang (90°) dengan satah tersebut.</li>
+        <li><b>Pelan (arah Z):</b> Unjuran ortogon pada satah mengufuk yang dilihat dari atas.</li>
+        <li><b>Dongakan Depan (arah X) &amp; Sisi (arah Y):</b> Unjuran ortogon pada satah mencancang.</li>
+        <li><b>Garis padu vs Garis sempang:</b> Garis padu untuk sisi yang nampak; garis sempang untuk sisi yang terlindung.</li>
+        <li><b>Kaedah 1 (Sukuan 2):</b> Pandangan sisi dari kanan ke kiri (dongakan sisi di sebelah kiri dongakan depan).</li>
+        <li><b>Kaedah 2 (Sukuan 1):</b> Pandangan sisi dari kiri ke kanan (dongakan sisi di sebelah kanan dongakan depan).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Terangkan dengan suara sendiri</h3>
+      <p class="muted">Mengapakah garisan pada prisma beralur U dilukis dengan <b>garis sempang</b> dari arah Y, tetapi dengan <b>garis padu</b> dari arah Z?</p>
+      <textarea id="acText" placeholder="Tekan mikrofon dan terangkan, atau taip di sini."></textarea>
+      <div class="row"><button class="mic" id="acMic">🎤 Cakap</button><button class="btn sm" id="acCheck">Semak penerangan</button><span class="muted" id="acMicStat" style="font-size:14px"></span></div>
+      <div id="acFb"></div>
+    </div>
+    <div class="card">
+      <h3>Uji Kefahaman (Kuiz AI Adaptif — 9 Soalan)</h3>
+      <div id="kuizBab7"></div>
+    </div>
+    <div class="row"><button class="btn" data-go="3">Teruskan ke Cuba</button></div>
+  </section>
+
+  <!-- FASA 4: CUBA -->
+  <section class="panel" data-p="3" id="p3" hidden>
+    <span class="eyebrow">Fasa 4 · Cuba (uji kaji aktif)</span>
+    <div class="guide"><span class="av">AR</span><p><b class="who">Arif (Arkitek Muda)</b>Kini giliran kamu jadi arkitek! Bina bongkah pada grid supaya sepadan dengan <b>Pelan</b>, <b>Dongakan Depan</b> dan <b>Dongakan Sisi</b> sasaran. Klik petak untuk menaikkan tinggi lajur.</p></div>
+    <div class="row">
+      <button class="btn ghost sm" id="bNew">Cabaran baharu</button>
+      <button class="btn ghost sm" id="bClear">Kosongkan</button>
+      <button class="btn ghost sm" id="bMode" aria-pressed="false">Mod bina bebas</button>
+      <span class="level" id="bLvl">Aras <i class="on"></i><i></i><i></i></span>
+    </div>
+    <div class="grid2">
+      <div class="card" style="align-items:center">
+        <span class="muted" style="font-size:14px">BELAKANG</span>
+        <div class="hgrid" id="hgrid"></div>
+        <span class="muted" style="font-size:14px">DEPAN</span>
+        <model-viewer id="mv2" alt="Bongkah yang kamu bina" camera-controls touch-action="pan-y" camera-orbit="35deg 60deg auto" min-camera-orbit="auto 0deg auto" shadow-intensity="1" ar ar-modes="webxr quick-look" ar-placement="floor" ar-scale="auto" interaction-prompt="none" style="height:260px"></model-viewer>
+      </div>
+      <div class="card">
+        <h3 id="bTitle">Sasaran</h3>
+        <div class="views" id="bTarget"></div>
+        <h3>Lukisan bongkah kamu</h3>
+        <div class="views" id="bMine"></div>
+        <div id="bFb"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Bukti: pengalaman menjadi pengetahuan</h3>
+      <div class="evidence">
+        <div><b id="evBuild">0</b>cabaran berjaya dibina</div>
+        <div><b id="evPred">–</b>ramalan tepat (Renung)</div>
+        <div><b id="evMis">0/4</b>misi Alami</div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const KEY="misi3d-pelan-bab7-v1";
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){S={};}
+S.stars=S.stars||0;S.mis=S.mis||{};S.phase=S.phase||0;S.done=S.done||{};S.log=S.log||[];S.weak=S.weak||{top:0,front:0,side:0};S.built=S.built||0;S.badges=S.badges||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+let tT;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("show"),2600);}
+const PRAISE=["Hebat!","Syabas!","Bagus sekali!","Tepat!","Cemerlang!"];const pr=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
+function star(n){S.stars+=n;save();$("#stars").textContent="★ "+S.stars;}
+
+/* ===== Sokongan Dialog (Oinas-Kukkonen & Harjumaa, 2009) ===== */
+const SD_L={pencetus:"Pencetus",peringatan:"Peringatan",cadangan:"Cadangan",pujian:"Pujian",ganjaran:"Ganjaran"};
+const SD_IH=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");
+const sdChip=t=>`<span class="sd sd-${t}">${SD_L[t]}</span> `;
+function sd(type,html){
+  const key=SD_L[type]?type:"cadangan";
+  const p=document.querySelector('.panel:not([hidden]) .guide p');if(!p)return;
+  let t=p.querySelector('span[id]');
+  if(!t){const who=p.querySelector('.who');const rest=[...p.childNodes].filter(n=>n!==who);t=document.createElement('span');t.id="sdg"+Math.random().toString(36).slice(2,7);rest.forEach(n=>t.appendChild(n));p.appendChild(t);}
+  SD_IH.set.call(t,sdChip(key)+html);
+}
+function badgeUI(){const b=$("#badges");if(b)b.textContent="🏅 "+S.badges.length;}
+function award(name){if(S.badges.includes(name))return;S.badges.push(name);save();badgeUI();sd("ganjaran",`Tahniah! Kamu menerima lencana <b>${name}</b>.`);toast("🏅 Ganjaran: lencana "+name);}
+document.addEventListener("DOMContentLoaded",badgeUI);setTimeout(badgeUI,0);
+setTimeout(()=>{const b=$("#badges");if(b)b.onclick=()=>toast(S.badges.length?"Lencana kamu: "+S.badges.join(", "):"Belum ada lencana. Selesaikan misi untuk mendapatkannya.");},0);
+function sdIdle(getMsg){let last=Date.now(),sent=false;["pointerdown","keydown","input"].forEach(ev=>document.addEventListener(ev,()=>{last=Date.now();sent=false;},true));
+  setInterval(()=>{if(sent||document.hidden||Date.now()-last<25000)return;const m=getMsg();if(!m)return;sent=true;sd("peringatan",m);toast("Peringatan: "+m.replace(/<[^>]+>/g,""));},5000);}
+function sdCheck(text,K,fbEl){const t=(text||"").toLowerCase();
+  if(t.trim().length<8){fbEl.innerHTML='<div class="fb info">Tulis atau cakap satu atau dua ayat dahulu.</div>';sd("cadangan","Cuba terangkan dalam satu atau dua ayat.");return 0;}
+  const got=K.filter(([,re])=>re.test(t)).map(([k])=>k),miss=K.filter(([,re])=>!re.test(t)).map(([k])=>k),good=got.length>=Math.min(2,K.length);
+  fbEl.innerHTML=`<div class="fb ${good?"ok":"info"}">${good?"Bagus! ":""}Jawapan kamu menyentuh: <b>${got.join(", ")||"belum ada idea utama"}</b>.${miss.length?" Cuba kaitkan juga dengan: <b>"+miss.join(", ")+"</b>.":" Lengkap!"}</div>`;
+  if(good)sd("pujian",`Jawapan yang baik! Kamu menyebut ${got.join(", ")}.`);else sd("cadangan","Cuba kaitkan dengan: "+miss.join(", ")+".");
+  return got.length;}
+function sdTag(type){const p=document.querySelector('.panel:not([hidden]) .guide p');if(!p)return;let t=p.querySelector('span[id]');
+  if(t){if(!t.querySelector('.sd'))SD_IH.set.call(t,sdChip(type)+SD_IH.get.call(t));return;}
+  const who=p.querySelector('.who');const rest=[...p.childNodes].filter(n=>n!==who);t=document.createElement('span');t.id="sdg"+Math.random().toString(36).slice(2,7);rest.forEach(n=>t.appendChild(n));p.appendChild(t);t.insertAdjacentHTML('afterbegin',sdChip(type));}
+
+let MSEL=null;
+function misUI(el,MIS,done,opt){opt=opt||{};const n=MIS.filter(m=>done[m.id]).length;if(el._n!==n){el._n=n;MSEL=null;}
+  const cur=MIS.find(m=>!done[m.id]),f=MIS.find(m=>m.id===MSEL)||cur;let h;
+  if(!f)h=`<div class="mcur all"><span class="mlab">Semua ${MIS.length} misi selesai ✓</span><b>Tahniah! Teruskan ke fasa 2 Renung.</b><button class="btn ghost sm mreset" type="button">🔄 Mahu cuba lagi dari awal?</button></div>`;
+  else{const i=MIS.indexOf(f),st=opt.started&&opt.started();
+    h=`<div class="mcur ${done[f.id]?"isdone":""}"><span class="mlab">🎯 Misi ${i+1} daripada ${MIS.length}${done[f.id]?" · selesai ✓":f===cur?" · sekarang":""}</span><b class="mt">${f.t}</b>${f.h?`<p>💡 <b>Cara:</b> ${f.h}</p>`:""}${!st&&opt.start?`<button class="btn sm mgo">▶ Mula misi ini</button>`:""}</div>`;}
+  h+=`<div class="mdots" role="group" aria-label="Pilih misi">${MIS.map((m,i)=>`<button class="${done[m.id]?"done":""} ${f&&m.id===f.id?"on":""}" data-m="${m.id}" aria-label="Misi ${i+1}">${i+1}${done[m.id]?" ✓":""}</button>`).join("")}<span>${n}/${MIS.length} selesai</span></div>`;
+  el.innerHTML=h;el.classList.add("mpanel");
+  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{MSEL=b.dataset.m;misUI(el,MIS,done,opt);});
+  const rs=el.querySelector(".mreset");if(rs)rs.onclick=()=>{if(window.resetApp){window.resetApp();rs.textContent="Tekan 🔄 di atas sekali lagi untuk sahkan";}};
+  const g=el.querySelector(".mgo");if(g)g.onclick=()=>{opt.start();misUI(el,MIS,done,opt);};}
+
+const ARAS=["","Mudah","Sederhana","Sukar"];
+const rnd=n=>Math.floor(Math.random()*n);
+$("#stars").textContent="★ "+S.stars;
+
+function mapJenis(j){
+  j=String(j||"").toLowerCase();
+  if(j.includes("pujian")||j.includes("betul"))return "pujian";
+  if(j.includes("ganjaran"))return "ganjaran";
+  if(j.includes("peringatan"))return "peringatan";
+  if(j.includes("pencetus"))return "pencetus";
+  return "cadangan";
+}
+
+function initKuizAI(){
+  if(typeof window.AIAdaptif==="undefined"||!AIAdaptif.kuiz)return;
+  AIAdaptif.kuiz("#kuizBab7",{
+    soalan:[
+      {lvl:1,c:"satah-normal",t:"Apakah maksud <b>normal kepada suatu satah</b>?",o:["Garis lurus yang berserenjang (90°) dengan sebarang garis pada satah tersebut","Garis yang selari dengan satah","Garis melengkung di atas permukaan","Garis yang memotong satah pada sudut 45°"],a:"Garis lurus yang berserenjang (90°) dengan sebarang garis pada satah tersebut",h:"Ingat simbol sudut tegak pada garis FM dan EN (m.s. 5)."},
+      {lvl:1,c:"pelan-dongakan",t:"Unjuran ortogon pada <b>satah mengufuk</b> yang dilihat dari pandangan <b>atas</b> dikenali sebagai…",o:["Pelan","Dongakan depan","Dongakan sisi","Keratan rentas"],a:"Pelan",h:"Pandangan dari arah Z ke bawah."},
+      {lvl:1,c:"garis-sempang",t:"Sisi objek yang <b>terlindung</b> dari pandangan mata pada lukisan dongakan mesti dilukis menggunakan…",o:["Garis sempang","Garis padu","Garis melengkung","Garis binaan halus"],a:"Garis sempang",h:"Rujuk nota dongakan sisi prisma beralur U (m.s. 34)."},
+      {lvl:2,c:"kaedah-sukuan",t:"Jika arah pandangan dongakan sisi (Y) adalah dari <b>kanan ke kiri</b> (seperti Contoh 7), di sukuan manakah dongakan sisi perlu dilukis?",o:["Sukuan kedua (di sebelah kiri dongakan depan)","Sukuan pertama (di sebelah kanan dongakan depan)","Sukuan ketiga","Sukuan keempat"],a:"Sukuan kedua (di sebelah kiri dongakan depan)",h:"Ini ialah Kaedah 1 pada m.s. 35."},
+      {lvl:2,c:"label-bucu",t:"Apabila titik D berada tepat di <b>bawah</b> titik E apabila dipandang dari arah atas (Z), bagaimanakah label bucu itu ditulis?",o:["E/D","D/E","ED","D-E"],a:"E/D",h:"Titik yang lebih dekat dengan mata ditulis dahulu."},
+      {lvl:2,c:"unjuran-silinder",t:"Sebuah silinder tegak berdiameter 4 cm dan tinggi 6 cm dilihat dari arah sisi (Y). Apakah bentuk unjuran ortogonnya?",o:["Segi empat tepat berukuran 4 cm × 6 cm","Bulatan berdiameter 4 cm","Segi tiga sama kaki","Trapezium"],a:"Segi empat tepat berukuran 4 cm × 6 cm",h:"Rujuk Contoh 5 (m.s. 23)."},
+      {lvl:3,c:"unjuran-panjang",t:"Merujuk Contoh 6 (prisma segitiga tegak, m.s. 27–28), apabila dilihat dari arah atas (Z), panjang sisi manakah yang <b>berubah</b> berbanding panjang asal objek?",o:["Sisi condong TP dan UQ","Sisi tapak PQ dan SR","Sisi TU","Semua sudut tegak"],a:"Sisi condong TP dan UQ",h:"Hanya sisi yang selari dengan satah unjuran mengekalkan panjang asal."},
+      {lvl:3,c:"kaedah-sukuan",t:"Dalam lukisan empat sukuan (m.s. 35–36), sudut garis unjuran penghubung di sukuan ketiga atau keempat untuk memindahkan ukuran dari pelan ke dongakan sisi ialah…",o:["45°","30°","60°","90°"],a:"45°",h:"Garis ini bertindak sebagai \"cermin\" pemindah lebar pelan."},
+      {lvl:3,c:"sintesis-3d",t:"Sebuah kuboid berukuran 7 cm × 5 cm × 4 cm dikeluarkan satu prisma tegak berisipadu 40 cm³ (Contoh 11, m.s. 55–56). Apakah nisbah isi padu prisma yang dikeluarkan kepada prisma yang tinggal?",o:["2 : 5","4 : 7","2 : 7","5 : 2"],a:"2 : 5",h:"Isi padu tinggal = 140 - 40 = 100 cm³."}
+    ],
+    pembetulan:{
+      "satah-normal":{t:"Satah & Normal",d:"Padanan 3 Kad: kenal pasti satah mengufuk, mencancang, dan condong serta garis normal (90°) pada rajah kubus/prisma."},
+      "pelan-dongakan":{t:"Pelan vs Dongakan",d:"Pelan ialah unjuran ortogon dari atas (Z) pada satah mengufuk. Dongakan ialah pandangan depan (X) atau sisi (Y) pada satah mencancang."},
+      "garis-sempang":{t:"Garis Padu vs Sempang",d:"Gunakan garis padu untuk sisi yang nampak dan garis sempang untuk sisi yang terlindung seperti dalam prisma beralur U."},
+      "kaedah-sukuan":{t:"Kaedah 1 vs Kaedah 2",d:"Kaedah 1 (Sukuan 2): pandangan sisi kanan ke kiri. Kaedah 2 (Sukuan 1): pandangan sisi kiri ke kanan. Garis pemindah bersudut 45°."},
+      "label-bucu":{t:"Urutan Label Bucu",d:"Titik yang lebih dekat dengan mata pemerhati ditulis dahulu, diikuti titik yang terlindung di belakang atau di bawah (contoh: E/D)."},
+      "unjuran-silinder":{t:"Unjuran Silinder Tegak",d:"Pelan silinder tegak ialah bulatan (diameter 4 cm), manakala dongakan sisi/depan ialah segi empat tepat (4 cm × 6 cm)."},
+      "unjuran-panjang":{t:"Perubahan Panjang Unjuran",d:"Hanya sisi yang selari dengan satah unjuran mengekalkan panjang asal. Sisi condong berubah panjang dalam unjuran."},
+      "sintesis-3d":{t:"Mensintesis Bentuk 3D",d:"Kira isi padu keseluruhan kuboid dahulu (7×5×4 = 140 cm³), tolak 40 cm³ untuk dapatkan 100 cm³, kemudian permudahkan nisbah 40 : 100 = 2 : 5."}
+    },
+    jumlah:8,
+    mesej:(jenis,teks)=>sd(mapJenis(jenis),teks)
+  });
+}
+
+function go(p){try{if(p!==0&&window.__handOff)window.__handOff();}catch(e){}
+  setTimeout(()=>sdTag(["pencetus","peringatan","cadangan","pencetus"][p]),0);
+  S.phase=p;save();$$(".panel").forEach(x=>x.hidden=+x.dataset.p!==p);
+  $$(".phb").forEach(b=>{b.setAttribute("aria-current",+b.dataset.p===p);b.classList.toggle("done",!!S.done[b.dataset.p]);});
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(p===1)renderRO();if(p===2)renderAC();if(p===3)renderAE();}
+$$(".phb").forEach(b=>b.onclick=()=>go(+b.dataset.p));
+$$("[data-go]").forEach(b=>b.onclick=()=>{S.done[S.phase]=true;go(+b.dataset.go);});
+
+/* ===== Geometri bongkah 3D: rows[d][x], d=0 baris depan ===== */
+const SHAPES={
+  A:[[2,1,2],[2,1,2]], // Prisma tegak beralur U
+  B:[[1,2,1],[0,1,0]], // Prisma bertangga
+  C:[[3,1,0],[2,1,1]], // Bongkah sudut
+  D:[[2,1,2],[2,1,2],[1,1,1]] // Komposit U
+};
+const SHAPE_NAMES={A:"Prisma beralur U",B:"Prisma bertangga",C:"Bongkah sudut",D:"Komposit U"};
+const ORDER=["A","B","C","D"],VN={top:"pelan (Z)",front:"dongakan depan (X)",side:"dongakan sisi (Y)"},VT={top:"Pelan (Z)",front:"Dongakan depan (X)",side:"Dongakan sisi (Y)"};
+const ORBIT={top:"0deg 0deg auto",front:"0deg 90deg auto",side:"90deg 90deg auto",iso:"35deg 60deg auto"};
+
+function views(rows){const D=rows.length,W=rows[0].length,H=Math.max(...rows.flat());
+  const top=[];for(let d=D-1;d>=0;d--)top.push(rows[d].map(h=>h>0?1:0));
+  const front=[];for(let y=H;y>=1;y--)front.push(Array.from({length:W},(_,x)=>Math.max(...rows.map(r=>r[x]))>=y?1:0));
+  const side=[];for(let y=H;y>=1;y--)side.push(Array.from({length:D},(_,d)=>Math.max(...rows[d])>=y?1:0));return {top,front,side};}
+const trim=m=>{const r=m.filter(x=>x.some(v=>v));if(!r.length)return [[0]];const c=r[0].map((_,i)=>r.some(x=>x[i]));const a=c.indexOf(true),b=c.lastIndexOf(true);return r.map(x=>x.slice(a,b+1));};
+const sig=m=>trim(m).map(r=>r.join("")).join("|");
+function svg(m){m=trim(m);const s=26,p=4,R=m.length,C=m[0].length;let o=`<svg viewBox="0 0 ${C*s+p*2} ${R*s+p*2}" width="${C*s+p*2}" height="${R*s+p*2}" role="img" aria-label="Lukisan unjuran">`;
+  m.forEach((row,r)=>row.forEach((v,c)=>{if(v)o+=`<rect x="${p+c*s}" y="${p+r*s}" width="${s}" height="${s}" fill="#E1EEFB" stroke="#1864AB" stroke-width="2"/>`;}));return o+"</svg>";}
+
+/* ================= FASA 1: ALAMI ================= */
+const mv=$("#mv");let started=false,cur=S.cur||"A";
+const MIS=[
+  {id:"top",t:"Misi 1 (Arah Z — Pelan): Putar prisma beralur U sehingga melihat tepat dari atas (arah Z).",h:"Tekan butang <b>Atas (Z — Pelan)</b> atau seret objek ke bawah."},
+  {id:"front",t:"Misi 2 (Arah X — Dongakan Depan): Selaraskan objek mengikut anak panah X menghadap anda.",h:"Tekan butang <b>Depan (X — Dongakan Depan)</b> atau putar objek menghadap depan."},
+  {id:"side",t:"Misi 3 (Arah Y — Garis Sempang): Putar ke arah sisi (Y) untuk kenal pasti sisi terlindung.",h:"Tekan butang <b>Sisi (Y — Dongakan Sisi)</b> atau seret ke kiri."},
+  {id:"ar",t:"Misi 4 (Tiga Arah Pantas / AR): Lihat objek dalam 3D, letak di atas meja (AR) atau putar dengan gerak tangan.",h:"Tekan butang <b>3D</b>, <b>Letak di atas meja (AR)</b> atau <b>📷 gerak tangan</b>."}
+];
+function renderMissions(){misUI($("#missions"),MIS,S.mis,{started:()=>started,start:()=>{if(!started)$("#startBtn").click();}});$("#evMis").textContent=MIS.filter(m=>S.mis[m.id]).length+"/4";}
+function misDone(id){if(!started||S.mis[id])return;S.mis[id]=true;star(2);renderMissions();const left=MIS.filter(m=>!S.mis[m.id]).length;
+  $("#fb0").innerHTML=`<div class="fb ok">${sdChip("pujian")}${pr()} Misi selesai: ${MIS.find(m=>m.id===id).t}</div>`+(left===0?`<div class="fb info" style="margin-top:8px"><b>Semua misi selesai!</b> Teruskan ke fasa Renung untuk meramal arah pandangan. <button class="btn sm" style="--c:var(--ro)" id="toRO">Ke Renung</button></div>`:"");
+  if(left===0){S.done[0]=true;award("Pemerhati 3 Arah");$("#toRO").onclick=()=>go(1);}else{const nx=MIS.find(m=>!S.mis[m.id]);sd("cadangan","Bagus! Misi seterusnya: "+nx.t);}save();}
+renderMissions();
+$("#startBtn").onclick=()=>{started=true;$("#startBtn").hidden=true;sd("pencetus","Misi 1 (Arah Z — Pelan): putar prisma beralur U sehingga melihat tepat dari atas.");toast("Misi 1 dimulakan");renderMissions();};
+function setView(el,v){el.setAttribute("camera-orbit",ORBIT[v]);}
+$$("[data-v]").forEach(b=>b.onclick=()=>{const v=b.dataset.v;setView(mv,v);$("#vLbl").textContent=v==="iso"?"Pandangan 3D":"Dilihat "+({top:"dari atas (Z)",front:"dari depan (X)",side:"dari sisi (Y)"})[v];misDone(v==="iso"?"ar":v);});
+mv.addEventListener("camera-change",()=>{if(!started||!mv.getCameraOrbit)return;const o=mv.getCameraOrbit(),th=((o.theta*180/Math.PI)%360+360)%360,ph=o.phi*180/Math.PI;
+  if(ph<12)misDone("top");else if(ph>78&&ph<102){if(th<12||th>348)misDone("front");else if(Math.abs(th-90)<12)misDone("side");}});
+
+const SHAPE_URL={};
+function modelSrc(k){if(!SHAPE_URL[k]){const b=glbBlob(SHAPES[k]);SHAPE_URL[k]=b?URL.createObjectURL(b):"";}return SHAPE_URL[k];}
+function loadShape(k){cur=k;S.cur=k;save();mv.setAttribute("src",modelSrc(k));$$(".chip[data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));setView(mv,"iso");$("#vLbl").textContent=SHAPE_NAMES[k];}
+$$(".chip[data-k]").forEach(b=>b.onclick=()=>loadShape(b.dataset.k));loadShape(cur);
+
+const isAndroid=/Android/i.test(navigator.userAgent),isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(navigator.userAgent);
+function arMsg(t){$("#arMsg").innerHTML=t;}
+function checkAR(){if(inApp){arMsg("Halaman ini dibuka dalam aplikasi WhatsApp atau Facebook. Buka dalam <b>Chrome</b> (Android) atau <b>Safari</b> (iPhone) untuk AR.");return;}
+  if(mv.canActivateAR)arMsg("AR tersedia. Tekan <b>Letak di atas meja (AR)</b> untuk memaparkan objek di atas meja.");
+  else if(isAndroid||isIOS)arMsg("Pelayar ini belum melaporkan sokongan AR. Android: guna Chrome dan pasang Google Play Services for AR. iPhone: buka dalam Safari.");
+  else arMsg("Di komputer, AR meja tidak tersedia. Putar objek dengan tetikus, atau cuba <b>Putar dengan gerak tangan</b> menggunakan kamera komputer.");}
+mv.addEventListener("load",checkAR);setTimeout(checkAR,2500);
+mv.addEventListener("ar-status",e=>{const s=e.detail.status;if(s==="session-started"){arMsg("Kamera AR dibuka. Gerakkan telefon perlahan-lahan ke arah meja.");misDone("ar");}
+  if(s==="failed")arMsg("AR gagal dibuka pada peranti ini.");if(s==="not-presenting")checkAR();});
+
+/* ===== Modul tangan AI (MediaPipe Hands) ===== */
+const HAND_LINKS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function camErr(e){const n=e&&e.name||"",m=e&&e.message||String(e);
+  if(n==="NotAllowedError"||n==="SecurityError")return "kebenaran kamera disekat";
+  if(n==="NotReadableError"||n==="TrackStartError"||/could not start|in use/i.test(m))return "kamera sedang digunakan aplikasi lain";
+  if(n==="NotFoundError"||n==="OverconstrainedError")return "tiada kamera dijumpai";
+  if(/import|fetch|network|Failed to load/i.test(m))return "AI pengesan tangan gagal dimuat";
+  return m;}
+async function makeLandmarker(vision,fs){const opt=d=>({baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",delegate:d},runningMode:"VIDEO",numHands:1});
+  try{return await vision.HandLandmarker.createFromOptions(fs,opt("GPU"));}catch(e){return await vision.HandLandmarker.createFromOptions(fs,opt("CPU"));}}
+function makeHand(box,video){
+  const H={on:false,pts:null,x:null,y:null,pinch:false,was:false,hl:null,lastT:-1};
+  H.start=async(stat)=>{H.cancel=false;H.starting=true;try{await H._start(stat);}finally{H.starting=false;}};
+  const CX=()=>{if(H.cancel)throw new Error("dibatalkan");};
+  H._start=async(stat)=>{
+    if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("kamera memerlukan pautan https");
+    stat("Membuka kamera…");
+    let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:640,height:480},audio:false});}catch(e){throw new Error(camErr(e));}
+    if(H.cancel){stream.getTracks().forEach(t=>t.stop());CX();}video.srcObject=stream;video.hidden=false;await video.play();CX();
+    stat("Memuatkan AI pengesan tangan…");
+    let vision;try{vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");}catch(e){throw new Error(camErr(new Error("import "+(e&&e.message))));}
+    const fs=await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    H.hl=await makeLandmarker(vision,fs);
+    if(H.cancel){H.stop();CX();}
+    H.on=true;
+  };
+  H.stop=()=>{H.cancel=true;H.on=false;H.pts=null;H.x=null;H.pinch=false;try{const s=video.srcObject;if(s)s.getTracks().forEach(t=>t.stop());}catch(e){}video.srcObject=null;video.hidden=true;try{if(H.hl)H.hl.close();}catch(e){}H.hl=null;};
+  H.update=(thr)=>{H.was=H.pinch;
+    if(!H.on||!H.hl||video.readyState<2||video.currentTime===H.lastT)return false;H.lastT=video.currentTime;
+    const res=H.hl.detectForVideo(video,performance.now());
+    if(!res.landmarks||!res.landmarks.length){H.pts=null;H.x=null;H.pinch=false;return true;}
+    const W=box.clientWidth,Hh=box.clientHeight,vw=video.videoWidth||640,vh=video.videoHeight||480,sc=Math.max(W/vw,Hh/vh),ox=(W-vw*sc)/2,oy=(Hh-vh*sc)/2;
+    H.pts=res.landmarks[0].map(p=>({x:W-(p.x*vw*sc+ox),y:p.y*vh*sc+oy}));
+    const a=H.pts[4],b=H.pts[8],w=H.pts[0];H.x=(a.x+b.x)/2;H.y=(a.y+b.y)/2;
+    const span=Math.hypot(w.x-H.pts[9].x,w.y-H.pts[9].y)||1;
+    const tips=[8,12,16,20].map(k=>Math.hypot(H.pts[k].x-w.x,H.pts[k].y-w.y)).reduce((s,v)=>s+v,0)/4;
+    H.pinch=Math.hypot(a.x-b.x,a.y-b.y)<(thr||45)||tips<span*1.05;return true;};
+  H.draw=(ctx,t)=>{if(!H.on||!H.pts)return;const col=H.pinch?"#F59E0B":"#06B6D4";ctx.save();
+    ctx.strokeStyle=col;ctx.lineWidth=3;ctx.shadowColor=col;ctx.shadowBlur=8;
+    HAND_LINKS.forEach(([i,j])=>{ctx.beginPath();ctx.moveTo(H.pts[i].x,H.pts[i].y);ctx.lineTo(H.pts[j].x,H.pts[j].y);ctx.stroke();});
+    ctx.fillStyle="#fff";H.pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fill();});ctx.shadowBlur=0;
+    const r=H.pinch?13+Math.sin((t||0)/120)*3:22;ctx.lineWidth=3;ctx.beginPath();ctx.arc(H.x,H.y,r,0,Math.PI*2);ctx.stroke();
+    if(H.pinch){ctx.fillStyle="rgba(245,158,11,.25)";ctx.fill();}
+    ctx.font="700 12px 'Atkinson Hyperlegible',sans-serif";ctx.textAlign="center";ctx.fillStyle=col;ctx.fillText(H.pinch?"✊ MEMEGANG":"🖐️ SEDIA",H.x,H.y-r-8);ctx.restore();};
+  return H;
+}
+const hand=makeHand($("#camBox"),$("#vid"));const hcv=$("#hcv"),hctx=hcv.getContext("2d");let grabO=null;
+function hloop(t){if(!hand.on)return;const box=$("#camBox"),d=window.devicePixelRatio||1;if(hcv.width!==box.clientWidth*d){hcv.width=box.clientWidth*d;hcv.height=box.clientHeight*d;hctx.setTransform(d,0,0,d,0,0);}
+  if(hand.update(28)){
+    if(hand.pinch&&!hand.was&&hand.x!=null&&mv.getCameraOrbit){const o=mv.getCameraOrbit();grabO={x:hand.x,y:hand.y,th:o.theta,ph:o.phi};}
+    if(hand.pinch&&grabO&&hand.x!=null){const th=grabO.th-(hand.x-grabO.x)*0.03,ph=Math.max(0.01,Math.min(Math.PI-0.01,grabO.ph-(hand.y-grabO.y)*0.03));mv.setAttribute("camera-orbit",`${th}rad ${ph}rad auto`);$("#vLbl").textContent="Diputar dengan gerak tangan";misDone("ar");}
+    if(!hand.pinch)grabO=null;}
+  hctx.clearRect(0,0,box.clientWidth,box.clientHeight);hand.draw(hctx,t);requestAnimationFrame(hloop);}
+$("#camBtn").onclick=async()=>{const st=$("#camStat");$("#camBox").hidden=false;
+  try{await hand.start(t=>st.textContent=t);if(!started)$("#startBtn").click();st.textContent="Gerak tangan aktif: cubit dan gerakkan tangan untuk memutar objek 3D.";requestAnimationFrame(hloop);}
+  catch(e){$("#camBox").hidden=true;if(e&&e.message==="dibatalkan")return;st.textContent="Kamera tidak dapat digunakan ("+(e&&e.message?e.message:e)+"). Putar objek dengan jari atau tetikus.";}};
+(function(){const cb=$("#camBtn");if(!cb)return;const orig=cb.onclick,lab=cb.innerHTML;const off=()=>{hand.stop();cb.innerHTML=lab;$("#camBox").hidden=true;};cb.onclick=async(e)=>{if(hand.on||hand.starting){off();const st=$("#camStat");if(st)st.textContent="Kamera ditutup. Teruskan dengan jari atau tetikus.";return;}cb.innerHTML="⏹ Tutup kamera";await orig(e);if(!hand.on&&!hand.starting)cb.innerHTML=lab;};window.__handOff=()=>{if(hand.on||hand.starting)off();};})();
+
+/* ================= FASA 2: RENUNG ================= */
+let R=null;const mvR=$("#mvR");
+function renderRO(){newR();renderLog();}
+function newR(){let k,vs,types;
+  for(let t=0;t<20;t++){k=ORDER[rnd(ORDER.length)];vs=views(SHAPES[k]);types=["top","front","side"].filter(a=>["top","front","side"].filter(b=>b!==a).every(b=>sig(vs[b])!==sig(vs[a])));if(types.length)break;}
+  const type=types[rnd(types.length)];R={k,type};mvR.setAttribute("src",modelSrc(k));setView(mvR,"iso");
+  $("#rView").innerHTML=svg(vs[type])+`<span class="muted">${SHAPE_NAMES[k]}</span>`;$("#rFb").innerHTML="";$("#rNext").hidden=true;
+  $("#rOpts").innerHTML=["top","front","side"].map(t=>`<button class="opt" data-t="${t}">${VT[t]}</button>`).join("");
+  $$("#rOpts .opt").forEach(b=>b.onclick=()=>{if($("#rOpts .right"))return;const ok=b.dataset.t===R.type;b.classList.add(ok?"right":"wrong");if(!ok)$$("#rOpts .opt").find(x=>x.dataset.t===R.type).classList.add("right");
+    S.log.push({k:SHAPE_NAMES[R.k],t:R.type,p:b.dataset.t,ok});if(S.log.length>30)S.log.shift();if(ok){star(1);sd("pujian",pr()+" Ramalan tepat!");}else{S.weak[R.type]++;sd("cadangan","Belum tepat. Lihat objek berpusing ke arah "+VN[R.type]+".");}
+    save();setView(mvR,R.type);$("#rFb").innerHTML=`<div class="fb ${ok?"ok":"bad"}">${ok?pr()+" Ramalan tepat.":"Ramalan belum tepat."} Lihat objek berpusing ke arah ${VN[R.type]} untuk menyemak.</div>`;$("#rNext").hidden=false;renderLog();
+    if(S.log.length>=3)S.done[1]=true;});}
+$("#rNext").onclick=newR;
+function renderLog(){$("#logBody").innerHTML=S.log.length?S.log.map((r,i)=>`<tr><td>${i+1}</td><td>${r.k}</td><td>${VT[r.t]}</td><td>${VT[r.p]}</td><td><b>${r.ok?"tepat":"tersasar"}</b></td></tr>`).join(""):`<tr><td colspan="5" class="muted">Belum ada ramalan.</td></tr>`;
+  const by={top:[0,0],front:[0,0],side:[0,0]};S.log.forEach(r=>{by[r.t][1]++;if(r.ok)by[r.t][0]++;});
+  $("#logSum").textContent=S.log.length?"Ketepatan ikut arah: "+["top","front","side"].map(t=>`${VT[t]} ${by[t][0]}/${by[t][1]}`).join(" · "):"";
+  const ok=S.log.filter(r=>r.ok).length;$("#evPred").textContent=S.log.length?Math.round(ok/S.log.length*100)+"%":"–";}
+
+function mic(btn,ta,stat,cb){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  btn.onclick=()=>{if(!SR){stat.textContent="Pelayar ini tidak menyokong suara ke teks. Taip sahaja.";return;}
+    try{const r=new SR();r.lang="ms-MY";r.interimResults=true;const base=ta.value?ta.value+" ":"";btn.classList.add("on");stat.textContent="Mendengar… bercakap sekarang.";
+      r.onresult=e=>{let t="";for(const res of e.results)t+=res[0].transcript;ta.value=base+t;ta.dispatchEvent(new Event("input"));};
+      r.onerror=e=>{stat.textContent=e.error==="not-allowed"?"Mikrofon tidak dibenarkan.":"Tidak dapat mendengar ("+e.error+"). Cuba lagi atau taip.";};
+      r.onend=()=>{btn.classList.remove("on");if(stat.textContent.startsWith("Mendengar"))stat.textContent="Selesai. Jawapan kamu sedang disemak.";if(cb)cb();};r.start();}catch(e){stat.textContent="Suara ke teks tidak dapat dimulakan. Taip sahaja.";}};}
+mic($("#roMic"),$("#roText"),$("#roMicStat"),()=>$("#roCheck").click());
+const RO_K=[["satah mengufuk/mencancang",/mengufuk|mencancang|satah/],["tinggi/lebar",/tinggi|ketinggian|lebar/],["bentuk 2D berubah",/berubah|bentuk|2d|beza/],["unjuran ortogon",/unjuran|ortogon|pelan|dongakan/]];
+$("#roCheck").onclick=()=>{const n=sdCheck($("#roText").value,RO_K,$("#roTxtFb"));if(n>=2&&!S.roStar){S.roStar=true;star(1);}};
+$("#roText").value=S.roText||"";$("#roText").oninput=()=>{S.roText=$("#roText").value;save();};
+
+/* ================= FASA 3: FAHAM ================= */
+let fk="A",kuizStarted=false;
+function renderAC(){const vs=views(SHAPES[fk]);$$(".chip[data-fk]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fk===fk));
+  $("#fViews").innerHTML=["top","front","side"].map(t=>`<div class="vc">${svg(vs[t])}<b>${VT[t]}</b><span class="muted">${t==="top"?"satah mengufuk":t==="front"?"satah mencancang (depan)":"satah mencancang (sisi)"}</span></div>`).join("");
+  $("#acText").value=S.acText||"";
+  if(!kuizStarted){kuizStarted=true;initKuizAI();}}
+$$(".chip[data-fk]").forEach(b=>b.onclick=()=>{fk=b.dataset.fk;renderAC();});
+mic($("#acMic"),$("#acText"),$("#acMicStat"),()=>$("#acCheck").click());
+$("#acText").oninput=()=>{S.acText=$("#acText").value;save();};
+const AC_K=[["terlindung",/terlindung|blocked|tidak nampak|tersorok/],["nampak",/nampak|visible|kelihatan/],["garis padu",/padu|solid|penuh/],["garis sempang",/sempang|putus|dashed/],["arah pandangan",/arah|pandangan|y|z/]];
+$("#acCheck").onclick=()=>{const n=sdCheck($("#acText").value,AC_K,$("#acFb"));if(n>=2&&!S.acStar){S.acStar=true;star(2);}save();};
+
+/* ================= FASA 4: CUBA ================= */
+function glbBlob(rows){
+  const U=0.06,G=0.056,D=rows.length,W=rows[0].length;
+  const FACES=[[[1,0,0],[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]]],[[-1,0,0],[[-1,-1,1],[-1,1,1],[-1,1,-1],[-1,-1,-1]]],[[0,1,0],[[-1,1,-1],[-1,1,1],[1,1,1],[1,1,-1]]],[[0,-1,0],[[-1,-1,1],[-1,-1,-1],[1,-1,-1],[1,-1,1]]],[[0,0,1],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]],[[0,0,-1],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]]]];
+  const pr=[{p:[],n:[],i:[]},{p:[],n:[],i:[]}];
+  for(let d=0;d<D;d++)for(let x=0;x<W;x++)for(let y=0;y<rows[d][x];y++){const cx=(x-(W-1)/2)*U,cy=(y+.5)*U,cz=((D-1)/2-d)*U,q=pr[(x+y+d)%2];
+    for(const [n,vs] of FACES){const b=q.p.length/3;for(const v of vs){q.p.push(cx+v[0]*G/2,cy+v[1]*G/2,cz+v[2]*G/2);q.n.push(...n);}q.i.push(b,b+1,b+2,b,b+2,b+3);}}
+  const parts=[],bvs=[],acc=[],prims=[];let off=0;
+  const add=(arr,target)=>{const pad=(4-arr.byteLength%4)%4;parts.push(new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength));if(pad)parts.push(new Uint8Array(pad));bvs.push({buffer:0,byteOffset:off,byteLength:arr.byteLength,target});off+=arr.byteLength+pad;return bvs.length-1;};
+  pr.forEach((q,m)=>{if(!q.p.length)return;const P=new Float32Array(q.p),N=new Float32Array(q.n),I=new Uint16Array(q.i);
+    const mn=[0,1,2].map(k=>Math.min(...q.p.filter((_,j)=>j%3===k))),mx=[0,1,2].map(k=>Math.max(...q.p.filter((_,j)=>j%3===k)));
+    const bp=add(P,34962),bn=add(N,34962),bi=add(I,34963);
+    acc.push({bufferView:bp,componentType:5126,count:P.length/3,type:"VEC3",min:mn,max:mx},{bufferView:bn,componentType:5126,count:N.length/3,type:"VEC3"},{bufferView:bi,componentType:5123,count:I.length,type:"SCALAR"});
+    const a=acc.length-3;prims.push({attributes:{POSITION:a,NORMAL:a+1},indices:a+2,material:m});});
+  if(!prims.length)return null;
+  const json={asset:{version:"2.0"},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:prims}],
+    materials:[{pbrMetallicRoughness:{baseColorFactor:[.30,.50,.92,1],metallicFactor:0,roughnessFactor:.6}},{pbrMetallicRoughness:{baseColorFactor:[.98,.78,.20,1],metallicFactor:0,roughnessFactor:.6}}],
+    accessors:acc,bufferViews:bvs,buffers:[{byteLength:off}]};
+  const js=new TextEncoder().encode(JSON.stringify(json));const jp=(4-js.length%4)%4;const jb=new Uint8Array(js.length+jp);jb.set(js);jb.fill(32,js.length);
+  const total=12+8+jb.length+8+off,h=new DataView(new ArrayBuffer(20));h.setUint32(0,0x46546C67,true);h.setUint32(4,2,true);h.setUint32(8,total,true);h.setUint32(12,jb.length,true);h.setUint32(16,0x4E4F534A,true);
+  const bh=new DataView(new ArrayBuffer(8));bh.setUint32(0,off,true);bh.setUint32(4,0x004E4942,true);
+  return new Blob([h,jb,bh,...parts],{type:"model/gltf-binary"});}
+
+const B={rows:[[0,0,0],[0,0,0],[0,0,0]],free:false,target:null,url:null,solved:false,lvl:2,t0:0};
+function genTarget(level){
+  if(level===1)return [[2,1,2],[2,1,2],[0,0,0]];
+  if(level===2)return [[1,2,1],[1,1,1],[0,0,0]];
+  return [[2,2,1],[2,0,1],[1,1,0]];
+}
+const has=r=>r.flat().some(v=>v>0);
+function bViews(rows,el,cmp){if(!has(rows)){el.innerHTML='<p class="muted" style="grid-column:1/-1">Belum ada kubus. Klik petak untuk mula membina.</p>';return [];}
+  const vs=views(rows),res=[];el.innerHTML=["top","front","side"].map(t=>{const ok=cmp?sig(vs[t])===sig(cmp[t]):false;res.push(ok);return `<div class="vc ${ok?"ok":""}">${svg(vs[t])}<b>${VT[t]}</b>${cmp?(ok?'<span style="color:var(--ok);font-weight:700">✓ sepadan</span>':'<span class="muted">belum sepadan</span>'):""}</div>`;}).join("");return res;}
+function bRender(){
+  $("#hgrid").innerHTML=[2,1,0].map(d=>[0,1,2].map(x=>`<button class="hcell" data-d="${d}" data-x="${x}" data-h="${B.rows[d][x]}" aria-label="Lajur ${x+1}, baris ${d+1}, tinggi ${B.rows[d][x]}">${B.rows[d][x]||""}</button>`).join("")).join("");
+  $$("#hgrid .hcell").forEach(c=>c.onclick=()=>{const d=+c.dataset.d,x=+c.dataset.x;B.rows[d][x]=(B.rows[d][x]+1)%4;bRender();});
+  $$("#bLvl i").forEach((e,n)=>e.classList.toggle("on",n<B.lvl));
+  if(B.free){$("#bTitle").textContent="Mod bina bebas";$("#bTarget").innerHTML='<p class="muted" style="grid-column:1/-1">Bina apa sahaja dan semak pelan serta dongakannya secara langsung.</p>';}
+  else{$("#bTitle").innerHTML=`Sasaran <span class="qaras a${B.lvl}">Aras ${ARAS[B.lvl]} · dicadangkan AI</span>`;bViews(B.target,$("#bTarget"),null);}
+  const res=bViews(B.rows,$("#bMine"),B.free?null:views(B.target));
+  if(!B.free&&res.length&&res.every(Boolean)&&!B.solved){
+    B.solved=true;star(3);S.built++;
+    const secs=Math.round((Date.now()-B.t0)/1000);
+    if(window.AIAdaptif&&AIAdaptif.rekod)AIAdaptif.rekod({ok:true,hints:0,secs:secs,exp:20,concept:"sintesis-3d"});
+    if(S.built>=2)S.done[3]=true;save();$("#evBuild").textContent=S.built;
+    $("#bFb").innerHTML=`<div class="fb ok">${pr()} Ketiga-tiga lukisan sepadan! +3 bintang. Tekan <b>Cabaran baharu</b> untuk seterusnya.</div>`;
+    sd("pujian","Hebat! Binaan kamu sepadan dengan ketiga-tiga unjuran ortogon.");if(S.built>=3)award("Arkitek Muda");
+  }else if(!B.solved){const n=res.filter(Boolean).length;$("#bFb").innerHTML=B.free||!res.length?"":`<div class="fb info">${n}/3 lukisan sepadan.${n===2?" Hampir berjaya!":""}</div>`;if(S.phase===3&&!B.free&&res.length&&has(B.rows))sd("cadangan",n===2?"Hampir berjaya! Semak lukisan yang belum sepadan.":"Bandingkan lukisan kamu dengan sasaran. Mulakan dengan pelan (arah Z).");}
+  const blob=glbBlob(B.rows);if(B.url)URL.revokeObjectURL(B.url);B.url=blob?URL.createObjectURL(blob):null;const mv2=$("#mv2");if(B.url)mv2.setAttribute("src",B.url);else mv2.removeAttribute("src");}
+function bNew(){
+  let lvl=2;try{if(window.AIAdaptif&&AIAdaptif.tahap)lvl=AIAdaptif.tahap().lvl||2;}catch(e){}
+  B.lvl=lvl;B.t0=Date.now();B.target=genTarget(lvl);B.rows=[[0,0,0],[0,0,0],[0,0,0]];B.solved=false;$("#bFb").innerHTML="";bRender();
+}
+$("#bNew").onclick=()=>{B.free=false;$("#bMode").setAttribute("aria-pressed","false");bNew();};
+$("#bClear").onclick=()=>{B.rows=[[0,0,0],[0,0,0],[0,0,0]];B.solved=false;bRender();};
+$("#bMode").onclick=()=>{B.free=!B.free;$("#bMode").setAttribute("aria-pressed",String(B.free));B.solved=false;bRender();};
+function renderAE(){if(!B.target)bNew();$("#evBuild").textContent=S.built;renderLog();renderMissions();}
+
+sdIdle(()=>{
+  if(S.phase===0){if(!started)return "Tekan salah satu butang Mula untuk memulakan misi.";const nx=MIS.find(m=>!S.mis[m.id]);return nx?"Masih di situ? Cuba misi ini: "+nx.t:null;}
+  if(S.phase===1)return "Jangan lupa tulis atau cakap refleksi kamu, kemudian tekan Semak refleksi.";
+  if(S.phase===2)return "Cuba jawab kuiz atau semak penerangan kamu dengan butang Semak.";
+  return B.solved?"Tekan Cabaran baharu untuk cabaran seterusnya.":"Klik petak grid untuk menambah kubus dan padankan dengan sasaran.";
+});
+
+go(S.phase||0);
+})();
+</script>
+
+<script>
+(function(){const R=document.getElementById('resetAll');let armT=null;
+  window.resetApp=function(){if(!R)return;if(!R.classList.contains('warn')){R.classList.add('warn');R.textContent='Tekan lagi untuk padam semua';clearTimeout(armT);armT=setTimeout(()=>{R.classList.remove('warn');R.textContent='🔄 Mula semula';},4000);R.scrollIntoView({block:'nearest'});return;}
+    try{(R.dataset.key||"").split(",").forEach(k=>{k=k.trim();if(k)localStorage.removeItem(k);});if(window.AIAdaptif&&AIAdaptif.setSemula)AIAdaptif.setSemula();}catch(e){}location.reload();};
+  if(R)R.addEventListener('click',window.resetApp);})();
+(function(){const N=["Alami","Renung","Faham","Cuba"];
+  const ph=n=>document.querySelector('.phb[data-p="'+n+'"]');
+  document.querySelectorAll('.panel[data-p]').forEach(p=>{const i=+p.dataset.p;const d=document.createElement('div');d.className='pnav';
+    d.innerHTML=(i>0?'<button class="btn ghost" data-nav="'+(i-1)+'">← '+(i)+' '+N[i-1]+'</button>':'<a class="btn ghost" href="contoh.html">🏠 Menu contoh</a>')+'<span class="sp"></span>'+
+      (i<3?'<button class="btn" data-nav="'+(i+1)+'">'+(i+2)+' '+N[i+1]+' →</button>':'<a class="btn" href="contoh.html">Selesai: kembali ke menu 🏠</a>');
+    p.appendChild(d);});
+  document.querySelectorAll('[data-nav]').forEach(b=>{const pan=b.closest('.panel'),n=+b.dataset.nav,old=pan&&n>+pan.dataset.p?pan.querySelector('[data-go="'+n+'"]'):null;
+    if(old&&old.parentElement&&old.parentElement.classList.contains('row')&&old.parentElement.children.length===1)old.parentElement.hidden=true;
+    b.addEventListener('click',()=>{if(old)old.click();else{const t=ph(n);if(t)t.click();}});});
+})();
+</script>
+
+<footer class="credit" role="contentinfo">
+  <div class="logos"><img src="logo-ukm.png" alt="Universiti Kebangsaan Malaysia" onerror="this.remove()"><img src="logo-ftsm.png" alt="Fakulti Teknologi dan Sains Maklumat" onerror="this.remove()"></div>
+  <p><b>Didik<span class="bAR">AR</span>ealiti <span class="bAI">AI</span></b>: Simulator AR dan AI menerusi kitaran pembelajaran berasaskan pengalaman</p>
+  <p>© 2026 <a href="https://ftsm.ukm.my" target="_blank" rel="noopener">Fakulti Teknologi dan Sains Maklumat (FTSM)</a>, <a href="https://www.ukm.my" target="_blank" rel="noopener">Universiti Kebangsaan Malaysia</a></p>
+  <p class="lic">Boleh dikongsi dan diadaptasi untuk pendidikan dengan mengekalkan kredit ini · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ms" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
+  <p>Berdasarkan template DidikARealiti AI © 2026 FTSM, Universiti Kebangsaan Malaysia (CC BY-NC-SA 4.0)</p>
+  <p>Diadaptasi oleh Cikgu Norazita Mat Zin, SMK Kota, Kelantan</p>
+</footer>
+</body>
+</html>
